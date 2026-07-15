@@ -1,0 +1,49 @@
+# Variáveis de ambiente locais (nunca versionar)
+.env
+.env.local
+.env.*.local
+
+# Template de variáveis — deve ser versionado
+!.env.example
+
+# Dados e notebooks com output pesado
+*.ipynb_checkpoints/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Artefatos de build
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code (arquivos internos do assistente)
+.claude/
+
+# Editores
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Pasta de trabalho local (fallback quando WORK_DIR não está definido)
+work/
+
+# Dados sensíveis ou volumosos
+*.csv
+*.parquet
+*.xlsx
+*.xls
+data/
+datasets/
+*.rar

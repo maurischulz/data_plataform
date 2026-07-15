@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Gerado automaticamente pelo instalador da plataforma de dados.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+set -a; [ -f .env ] && source .env; set +a
+
+DB_NAMES="__DB_NAMES__"
+PG_USER="${POSTGRES_USER:-dp_admin}"
+PG_MAINTENANCE_DB="${POSTGRES_DB:-data_platform}"
+
+echo "Criando bancos no PostgreSQL: $DB_NAMES"
+
+for db in $DB_NAMES; do
+  docker exec dp-postgres psql -U "$PG_USER" -d "$PG_MAINTENANCE_DB" -tc "SELECT 1 FROM pg_database WHERE datname = '$db'" | grep -q 1 \
+    || docker exec dp-postgres psql -U "$PG_USER" -d "$PG_MAINTENANCE_DB" -c "CREATE DATABASE \"$db\""
+  echo "Banco pronto: $db"
+done

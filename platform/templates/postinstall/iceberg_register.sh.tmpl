@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Gerado automaticamente pelo instalador da plataforma de dados.
+# Registra um namespace e uma tabela de exemplo no catálogo Iceberg via Spark SQL.
+# Requer acesso à internet no container Spark na primeira execução (download dos pacotes Iceberg via Ivy).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+set -a; [ -f .env ] && source .env; set +a
+
+echo "Registrando namespace/tabela de exemplo no catálogo Iceberg..."
+
+docker exec dp-spark spark-sql \
+  --packages "org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.5.2" \
+  --conf "spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions" \
+  --conf "spark.sql.catalog.dp=org.apache.iceberg.spark.SparkCatalog" \
+  --conf "spark.sql.catalog.dp.catalog-impl=org.apache.iceberg.rest.RESTCatalog" \
+  --conf "spark.sql.catalog.dp.uri=http://iceberg-rest:8181" \
+  --conf "spark.sql.catalog.dp.warehouse=s3://iceberg-warehouse/" \
+  --conf "spark.sql.catalog.dp.io-impl=org.apache.iceberg.aws.s3.S3FileIO" \
+  --conf "spark.sql.catalog.dp.s3.endpoint=http://minio:9000" \
+  -e "
+    CREATE NAMESPACE IF NOT EXISTS dp.demo;
+    CREATE TABLE IF NOT EXISTS dp.demo.sample_table (id BIGINT, name STRING) USING iceberg;
+    INSERT INTO dp.demo.sample_table VALUES (1, 'exemplo');
+  "
+
+echo "Tabela dp.demo.sample_table registrada no catálogo Iceberg."

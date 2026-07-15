@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Gerado automaticamente pelo instalador da plataforma de dados.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+set -a; [ -f .env ] && source .env; set +a
+
+BUCKETS="__BUCKETS__"
+
+echo "Criando buckets no MinIO: $BUCKETS"
+
+docker run --rm --network data_platform \
+  -e "MC_HOST_dp=http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:-minioadmin123}@minio:9000" \
+  minio/mc:latest sh -c "
+    for bucket in $BUCKETS; do
+      mc mb -p \"dp/\$bucket\"
+      echo \"Bucket pronto: \$bucket\"
+    done
+  "

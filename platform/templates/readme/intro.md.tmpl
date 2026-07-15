@@ -1,0 +1,33 @@
+# Data Platform
+
+Ambiente de dados gerado automaticamente pelo **Gerenciador Inteligente de Instalação de
+Plataforma de Dados** (`platform/install.py`), 100% open source, rodando em containers Docker
+conectados a uma única rede (`data_platform`).
+
+> Este diretório é gerado. Para mudar a seleção de serviços, rode o instalador novamente
+> (`python3 ../platform/install.py`) — ele recria `docker-compose.yml`, os scripts de
+> pós-instalação e este README a partir do zero, então evite editar estes arquivos manualmente
+> se pretende rodar o instalador de novo.
+
+## Como subir o ambiente
+
+```bash
+docker compose up -d
+./postinstall.sh
+```
+
+O `postinstall.sh` cria buckets no MinIO, tópicos no Kafka, bancos de dados e tabelas Iceberg
+de exemplo — apenas para os serviços que você selecionou.
+
+> Alguns serviços (ex.: Superset, Metabase, MLflow) tentam se conectar ao banco de dados assim
+> que sobem, antes do `postinstall.sh` criar esse banco — a primeira tentativa pode falhar e o
+> container sair. Todos os serviços usam `restart: unless-stopped`, então eles voltam sozinhos
+> assim que o banco existir; não é necessário reiniciar nada manualmente, só aguardar alguns
+> segundos após rodar `./postinstall.sh`.
+
+Para derrubar o ambiente:
+
+```bash
+docker compose down        # mantém os volumes (dados persistidos)
+docker compose down -v     # remove também os volumes (apaga os dados)
+```

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Gerado automaticamente pelo instalador da plataforma de dados.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+set -a; [ -f .env ] && source .env; set +a
+
+TOPICS="__TOPICS__"
+
+echo "Criando tópicos no Kafka: $TOPICS"
+
+for topic in $TOPICS; do
+  docker exec dp-kafka /opt/kafka/bin/kafka-topics.sh \
+    --bootstrap-server localhost:9092 \
+    --create --if-not-exists \
+    --topic "$topic" --partitions 1 --replication-factor 1
+  echo "Tópico pronto: $topic"
+done
